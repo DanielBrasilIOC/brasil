@@ -1,0 +1,35 @@
+name: QA preview - Execução Contratual 2026
+on:
+  push:
+    branches: ["feature/execucao-contratual-2026-preview"]
+    paths:
+      - "dashboard-v2.html"
+      - "data.json"
+      - ".github/workflows/preview-execucao.yml"
+      - ".github/scripts/smoke_test_execucao.mjs"
+permissions:
+  contents: read
+jobs:
+  browser-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve preview
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > "$RUNNER_TEMP/http.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/http.pid"
+          for attempt in $(seq 1 20); do
+            if curl --silent --fail http://127.0.0.1:8000/dashboard-v2.html >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/http.log"
+          exit 1
+      - name: Test desktop and mobile interactions
+        run: node .github/scripts/smoke_test_execucao.mjs
