@@ -334,8 +334,8 @@ def main():
         print(json.dumps({"status":"SEM_ALTERACOES","changed":False,"generated_at":data.get("generated_at"),"fontes_alteradas":[]},ensure_ascii=False)); return
     stamp=datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z")
     data["generated_at"]=stamp
-    data["source_updated_at"]=stamp[:10]
-    data["status"]="drive_csv_sync_"+stamp[:10]
+    data["source_updated_at"]=stamp
+    data["status"]="drive_csv_sync_"+stamp
     diarias_ds["source_modified_at"]=stamp
     # SÃ³ grava apÃ³s todos os arquivos serem baixados, interpretados e validados.
     # Escrita atÃ´mica evita JSON truncado se o processo for interrompido.
