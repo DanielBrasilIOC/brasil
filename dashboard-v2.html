@@ -1274,19 +1274,39 @@ function detail(id){
 }
 let execucaoSort={key:'Número do instrumento',dir:1};
 function renderExecucaoContratual(d){
- const cols=['Número do instrumento','Tipo','Fornecedor','Processo','Objeto','Vig. Início','Vig. Fim','Valor Global','Saldo remanescente','Dias para vencer'];
+ const cols=['Número do instrumento','Tipo','Fornecedor','Processo','Objeto','Vig. Início','Vig. Fim','Valor Global','Saldo já utilizado','Saldo remanescente do empenho','Dias para vencer'];
  const host=document.getElementById('execucaoColumnFilters');
  if(host&&!host.dataset.ready){host.innerHTML=cols.map((c,i)=>'<label style="font-size:12px;color:var(--muted)">'+E(c)+'<input type="search" data-exec-filter="'+i+'" placeholder="Filtrar '+E(c)+'" style="display:block;width:100%;margin-top:4px"></label>').join('');host.querySelectorAll('input').forEach(x=>x.addEventListener('input',()=>renderExecucaoContratual(d)));host.dataset.ready='1';}
  const parseMoney=v=>{const s=String(v??'').replace(/[^0-9,.-]/g,'').replace(/\./g,'').replace(',','.');const n=Number(s);return Number.isFinite(n)?n:NaN};
  const dateDiff=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);if(!m)return null;const end=Date.UTC(+m[3],+m[2]-1,+m[1]);const now=new Date();const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());return Math.round((end-today)/86400000)};
- const view=(d.rows||[]).map(r=>{let bal='—';if(r._tipo==='Contrato'||r._tipo==='Comodato'){bal='Verificar'}else if(r._tipo==='Empenho'){if(r._conciliado&&r._saldo_empenho!==null){const val=parseMoney(r['Valor Global']);bal=Number.isFinite(val)?val-Number(r._saldo_empenho):'—'}else bal='—'}const days=dateDiff(r['Vig. Fim']);return {...r,_displaySaldo:bal,_days:days===null?'—':days}});
+ const view=(d.rows||[]).map(r=>{
+  let used='—',remaining='—';
+  if(r._tipo==='Contrato'||r._tipo==='Comodato'){used='Verificar';remaining='Verificar'}
+  else if(r._tipo==='Empenho'&&r._conciliado&&r._saldo_empenho!==null&&r._saldo_empenho!==undefined){
+   const global=parseMoney(r['Valor Global']),current=Number(r._saldo_empenho);
+   if(Number.isFinite(global)&&Number.isFinite(current)){used=global-current;remaining=current}
+  }
+  const days=dateDiff(r['Vig. Fim']);
+  return {...r,_displayUtilizado:used,_displaySaldo:remaining,_days:days===null?'—':days};
+ });
  const filters=host?[...host.querySelectorAll('input')].map(x=>x.value.trim().toLocaleLowerCase('pt-BR')):[];
- let filtered=view.filter(r=>cols.every((c,i)=>!filters[i]||String(c==='Saldo remanescente'?r._displaySaldo:c==='Dias para vencer'?r._days:r[c]??'').toLocaleLowerCase('pt-BR').includes(filters[i])));
- filtered.sort((a,b)=>{let x=execucaoSort.key==='Saldo remanescente'?a._displaySaldo:execucaoSort.key==='Dias para vencer'?a._days:a[execucaoSort.key];let y=execucaoSort.key==='Saldo remanescente'?b._displaySaldo:execucaoSort.key==='Dias para vencer'?b._days:b[execucaoSort.key];if(typeof x==='number'&&typeof y==='number')return (x-y)*execucaoSort.dir;return String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true,sensitivity:'base'})*execucaoSort.dir});
+ let filtered=view.filter(r=>cols.every((c,i)=>{const value=c==='Saldo já utilizado'?r._displayUtilizado:c==='Saldo remanescente do empenho'?r._displaySaldo:c==='Dias para vencer'?r._days:r[c]??'';return !filters[i]||String(value).toLocaleLowerCase('pt-BR').includes(filters[i])}));
+ filtered.sort((a,b)=>{
+  const value=r=>execucaoSort.key==='Saldo já utilizado'?r._displayUtilizado:execucaoSort.key==='Saldo remanescente do empenho'?r._displaySaldo:execucaoSort.key==='Dias para vencer'?r._days:r[execucaoSort.key];
+  const x=value(a),y=value(b);
+  if(typeof x==='number'&&typeof y==='number')return (x-y)*execucaoSort.dir;
+  return String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true,sensitivity:'base'})*execucaoSort.dir
+ });
  const thead=document.getElementById('thead'),tbody=document.getElementById('tbody');
  thead.innerHTML='<tr>'+cols.map(c=>'<th><button type="button" data-exec-sort="'+E(c)+'" style="all:unset;cursor:pointer;font:inherit;font-weight:700">'+E(c)+(execucaoSort.key===c?(execucaoSort.dir===1?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr>';
  thead.querySelectorAll('[data-exec-sort]').forEach(b=>b.onclick=()=>{const k=b.dataset.execSort;if(execucaoSort.key===k)execucaoSort.dir*=-1;else execucaoSort={key:k,dir:1};renderExecucaoContratual(d)});
- tbody.innerHTML=filtered.map(r=>'<tr>'+cols.map(c=>{let v=c==='Saldo remanescente'?r._displaySaldo:c==='Dias para vencer'?r._days:r[c];if(c==='Saldo remanescente'&&typeof v==='number')return '<td class="money">'+F(v)+'</td>';if(c==='Valor Global')return '<td class="money">'+E(r[c]||'—')+'</td>';return '<td title="'+E(v)+'">'+E(v===null||v===undefined||v===''?'—':v)+'</td>'}).join('')+'</tr>').join('')||'<tr><td colspan="10">Nenhum registro encontrado.</td></tr>';
+ const displayMoney=v=>typeof v==='number'?'<td class="money">'+F(v)+'</td>':'<td>'+E(v===null||v===undefined||v===''?'—':v)+'</td>';
+ tbody.innerHTML=filtered.map(r=>'<tr>'+cols.map(c=>{
+  const v=c==='Saldo já utilizado'?r._displayUtilizado:c==='Saldo remanescente do empenho'?r._displaySaldo:c==='Dias para vencer'?r._days:r[c];
+  if(c==='Saldo já utilizado'||c==='Saldo remanescente do empenho')return displayMoney(v);
+  if(c==='Valor Global')return '<td class="money">'+E(r[c]||'—')+'</td>';
+  return '<td title="'+E(v)+'">'+E(v===null||v===undefined||v===''?'—':v)+'</td>';
+ }).join('')+'</tr>').join('')||'<tr><td colspan="11">Nenhum registro encontrado.</td></tr>';
  document.getElementById('count').textContent=I(filtered.length)+' de '+I(view.length)+' instrumentos';
 }
 function drawTable(){
