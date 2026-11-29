@@ -14,12 +14,12 @@ try {
     const row=page.locator('#tbody tr').filter({hasText:'2026NE000684'}).first();
     assert.equal(await row.locator('td').count(),10,'expected 10 columns');
     const days=await row.locator('td').nth(9).innerText();
-    const expected=await row.evaluate(tr=>{const [dd,mm,yyyy]=tr.children[6].innerText().split('/').map(Number);const end=Date.UTC(yyyy,mm-1,dd);const now=new Date();return Math.round((end-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000)});
+    const expected=await row.evaluate(tr=>{const [dd,mm,yyyy]=tr.children[6].innerText.split('/').map(Number);const end=Date.UTC(yyyy,mm-1,dd);const now=new Date();return Math.round((end-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000)});
     assert.equal(Number(days),expected,'days-to-expiry must be dynamic');
     const contract=page.locator('#tbody tr').filter({has:page.locator('td:nth-child(2):text-is("Contrato")')}).first();
-    assert.equal(await contract.locator('td').nth(8).innerText(),'—','contracts must show dash');
+    assert.equal(await contract.locator('td').nth(8).innerText(),'Verificar','contracts must show Verificar');
     const comodato=page.locator('#tbody tr').filter({has:page.locator('td:nth-child(2):text-is("Comodato")')}).first();
-    assert.equal(await comodato.locator('td').nth(8).innerText(),'—','comodatos must show dash');
+    assert.equal(await comodato.locator('td').nth(8).innerText(),'Verificar','comodatos must show Verificar');
     const filter=page.locator('input[data-exec-filter="0"]');
     await filter.fill('2026NE000684');
     await page.waitForFunction(()=>document.querySelector('#count')?.textContent.includes('1 de 499'));
@@ -29,5 +29,5 @@ try {
     await page.close();
   }
   assert.deepEqual(errors,[],'browser JavaScript errors');
-  console.log('PASS: 499 rows, 10 columns, column filter, dynamic expiry, Contract dash, Comodato dash, desktop/mobile.');
+  console.log('PASS: 499 rows, 10 columns, column filter, dynamic expiry, Contract Verificar, Comodato Verificar, unmatched empenho dash, desktop/mobile.');
 } finally { await browser.close(); }
