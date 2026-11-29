@@ -208,7 +208,7 @@ jobs:
           }
           with open("dashboard-publication.json","w",encoding="utf-8") as f:
               json.dump(record,f,ensure_ascii=False,indent=2)
-              f.write("\\n")
+              f.write("\n")
           PY
           fi
           python - <<'PY'
