@@ -116,7 +116,7 @@ try {
       totalRows: dataset?.rows?.length || 0
     };
   });
-  if (appropriation.sourceCount !== appropriation.cardCount || appropriation.totalRows <= 0 ||
+  if (appropriation.sourceCount !== appropriation.cardCount + (appropriation.sharedCard ? 1 : 0) || appropriation.totalRows <= 0 ||
       Math.abs(appropriation.total - appropriation.sourceTotal - appropriation.sharedTotal) >= 0.01 ||
       !appropriation.sharedCard) {
     throw new Error("Cartões dinâmicos de apropriação não conferem: " + JSON.stringify(appropriation));
