@@ -20,6 +20,8 @@ try {
     assert.equal(await contract.locator('td').nth(8).innerText(),'Verificar','contracts must show Verificar');
     const comodato=page.locator('#tbody tr').filter({has:page.locator('td:nth-child(2):text-is("Comodato")')}).first();
     assert.equal(await comodato.locator('td').nth(8).innerText(),'Verificar','comodatos must show Verificar');
+    const unmatched=page.locator('#tbody tr').filter({hasText:'2026NE000711'}).first();
+    assert.equal(await unmatched.locator('td').nth(8).innerText(),'—','unmatched empenhos must show dash');
     const filter=page.locator('input[data-exec-filter="0"]');
     await filter.fill('2026NE000684');
     await page.waitForFunction(()=>document.querySelector('#count')?.textContent.includes('1 de 499'));
