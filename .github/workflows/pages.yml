@@ -166,6 +166,7 @@ jobs:
           DEPLOY_RESULT: ${{ needs.deploy.result }}
           SYNC_OK: ${{ needs.build.outputs.sync_ok }}
           RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
           EVENT_NAME: ${{ github.event_name }}
         run: |
           mkdir -p logs
@@ -192,6 +193,24 @@ jobs:
             FINAL_STATUS="PUBLICAÇÃO CONFERIDA — SEM ALTERAÇÃO DE DADOS"
           fi
           export FINAL_STATUS
+          # Persistir a confirmação da última verificação SIAFI bem-sucedida.
+          # O arquivo precisa permanecer na branch main para sobreviver a publicações
+          # disparadas por outros workflows (ex.: monitoramento).
+          if [ "$SYNC_OK" = "true" ] && [ "$DEPLOY_RESULT" = "success" ]; then
+            python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          record={
+              "run_id":int(os.environ["RUN_ID"]),
+              "run_attempt":int(os.environ.get("RUN_ATTEMPT","1")),
+              "verified_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+              "data_changed":os.environ.get("DATA_CHANGED","false").lower()=="true"
+          }
+          with open("dashboard-publication.json","w",encoding="utf-8") as f:
+              json.dump(record,f,ensure_ascii=False,indent=2)
+              f.write("\\n")
+          PY
+          fi
           python - <<'PY'
           import csv, os
           from datetime import datetime, timezone
@@ -232,13 +251,13 @@ jobs:
               check=list(csv.reader(f,delimiter=';'))
           assert check and check[0]==fields and all(len(row)==len(fields) for row in check[1:]), 'Histórico de auditoria com colunas inconsistentes'
           PY
-          if [ -z "$(git status --porcelain -- data.json repasses.json source_state.json logs/atualizacoes_dashboard.csv)" ]; then
+          if [ -z "$(git status --porcelain -- data.json repasses.json source_state.json dashboard-publication.json logs/atualizacoes_dashboard.csv)" ]; then
             echo "Nenhuma alteração para persistir."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json repasses.json source_state.json logs/atualizacoes_dashboard.csv
+          git add data.json repasses.json source_state.json dashboard-publication.json logs/atualizacoes_dashboard.csv
           git commit -m "Registrar auditoria da sincronização do painel [skip ci]"
           for attempt in 1 2 3; do
             if git push origin HEAD:main; then
