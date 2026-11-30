@@ -1518,4 +1518,29 @@ setInterval(()=>{const weekday=new Date().getDay();if(weekday>=1&&weekday<=5)loa
 load();
 document.addEventListener("input",ev=>{if(["obSearchAll","obDateStart","obDateEnd"].includes(ev.target?.id)&&active==="ordens_bancarias")drawTable();if(["diariasSearchAll","diariasDateStart","diariasDateEnd"].includes(ev.target?.id)&&active==="diarias_pagas")drawTable()});
 document.addEventListener("click",ev=>{if(ev.target?.id==="apClearFilters"){const el=document.getElementById("apSearchAll");if(el)el.value="";drawTable()}if(ev.target?.id==="apExportPdf"){document.body.classList.add("ap-print-mode");const done=()=>{document.body.classList.remove("ap-print-mode");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);window.print();setTimeout(done,1800)}if(ev.target?.id==="obClearFilters"){["obSearchAll","obDateStart","obDateEnd"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});drawTable()}if(ev.target?.id==="diariasClearFilters"){["diariasSearchAll","diariasDateStart","diariasDateEnd"].forEach(id=>{const el=document.getElementById(id);if(el)el.value=""});drawTable()}if(ev.target?.id==="diariasExportPdf"){document.body.classList.add("diarias-print-mode");const done=()=>{document.body.classList.remove("diarias-print-mode");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);window.print();setTimeout(done,1800)}if(ev.target?.id==="obExportPdf"){document.body.classList.add("ob-print-mode");const done=()=>{document.body.classList.remove("ob-print-mode");window.removeEventListener("afterprint",done)};window.addEventListener("afterprint",done);window.print();setTimeout(done,1800)}});
-</script><script src="./appropriation-source-cards.js?v=20261120-dob-fix-2"></script></body></html>
+</script><script src="./appropriation-source-cards.js?v=20261120-dob-fix-2"></script><style id="ouro-antigo-reforco">
+/* Identidade visual em ouro antigo: acabamento institucional */
+:root{--gold-antique:#a88a45;--gold-light:#e8dcc0;--gold-deep:#80652f}
+.brand .mark{border-color:#bca36c;background:linear-gradient(145deg,#ffffff12,#a88a4526)}
+.nav button.active{background:linear-gradient(90deg,#a88a4528,#ffffff12);border-left:3px solid #a88a45;padding-left:8px}
+.nav button:hover{border-left:2px solid #c4aa70;padding-left:9px}
+.kpi{position:relative;overflow:hidden;border-top:2px solid #d6c49b;transition:border-color .2s,box-shadow .2s}
+.kpi:hover{border-color:#a88a45;box-shadow:0 10px 26px #a88a4518}
+.kpi .label{color:#80652f}
+.panel{border-top:2px solid #e0d2b2}
+.panel h3{color:#25445b}
+.panel .head .badge{border:1px solid #d9c9a4}
+.btn{transition:all .18s}
+.btn:hover{background:#f6f2e8;color:#80652f;border-color:#a88a45}
+.btn:focus-visible,select:focus,input:focus{outline:2px solid #a88a4580;outline-offset:1px}
+th{background:linear-gradient(180deg,#f2ead9,#f7f8f9);color:#655431;border-bottom:2px solid #c6ae76}
+td{border-bottom-color:#eee8dc}
+.badge.ok{border:1px solid #d5e6dc}
+.badge.w{border:1px solid #e8d4a9}
+.badge.r{border:1px solid #ebcaca}
+.source{border-left:4px solid #a88a45;background:linear-gradient(110deg,#f3eddf,#fafbfc 82%)}
+.alert:not(.r):not(.w){border-left-color:#a88a45;background:linear-gradient(100deg,#f7f3e9,#fbfcfd)}
+.stage{border-top:2px solid #d6c49b;background:linear-gradient(180deg,#fbf8f1,#f7fafb)}
+.expense-folder summary{border-left:3px solid #a88a45}
+@media(max-width:700px){.kpi{border-top-width:2px}}
+</style></body></html>
