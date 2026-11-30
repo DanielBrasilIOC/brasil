@@ -841,6 +841,19 @@ table{min-width:max-content}
 #feedbackStatus.error{color:#a12f2f}
 #feedback .feedback-honey{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:600px){#feedback .feedback-grid{grid-template-columns:1fr}#feedback .feedback-submit{width:100%}}
+
+/* Acentos em ouro antigo — refinamento premium discreto */
+:root{--gold-antique:#a88a45;--gold-light:#e8dcc0;--gold-deep:#80652f}
+.top h2{position:relative;padding-bottom:9px}
+.top h2:after{content:"";display:block;width:58px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--gold-antique),#d5bd83);position:absolute;bottom:0;left:0}
+.kpi:before{background:linear-gradient(180deg,var(--gold-antique),#c9b37b);width:4px}
+.nav button.active{box-shadow:inset 3px 0 var(--gold-antique),0 4px 14px #091e2b12}
+.badge{border-color:#e7dfce}
+.badge:not(.w):not(.r):not(.ok){background:#f7f3e9;color:var(--gold-deep)}
+th{background:linear-gradient(180deg,#f7f5ef,#f2f6f8);border-bottom-color:#d9c9a4}
+.panel h3{border-left:2px solid var(--gold-antique);padding-left:8px}
+.source{border-color:#d9c9a4;background:linear-gradient(115deg,#f6f2e8,#f9fbfc 78%)}
+.btn:hover{border-color:#c6ae76}
 </style><style id="prestacao-filter-refinement">#details[data-dataset="prestacao_servicos"] .prestacao-filters{display:grid!important;grid-template-columns:minmax(220px,1fr);gap:9px;max-width:480px;width:100%;padding:0 20px}#details[data-dataset="prestacao_servicos"] .prestacao-filter-label{display:grid;gap:5px;font-size:12px;font-weight:700;color:var(--n)}#details[data-dataset="prestacao_servicos"] .prestacao-filter-label input,#details[data-dataset="prestacao_servicos"] .prestacao-filter-label select{width:100%;min-width:0;min-height:42px}#details[data-dataset="prestacao_servicos"] #clearDetail{display:none!important}@media(max-width:700px){#details[data-dataset="prestacao_servicos"] .prestacao-filters{padding-left:15px;padding-right:15px}}
 /* Saldo financeiro: código e descrição da vinculação de pagamento */
 #details[data-dataset="financeiro"] td.vinculo-cell{white-space:normal;text-align:center;vertical-align:middle}
