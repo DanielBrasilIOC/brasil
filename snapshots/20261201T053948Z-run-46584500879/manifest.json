@@ -1,0 +1,14 @@
+{
+  "snapshot_id": "20261201T053948Z-run-46584500879",
+  "created_at_utc": "2026-12-01T05:39:48Z",
+  "source_commit": "eb28b391549f7644a2f0292c930e11919956d4fa",
+  "run_id": "46584500879",
+  "files": {
+    "data.json": "6672c7c5df1db85f182968aeef4e820bd73a61c7052dbfe9ab8a8f229487e67c",
+    "repasses.json": "d85fa335fd0111e4780cd0d1057f6275945f7d1bf1d5ab711d5ef47177b96e43",
+    "source_state.json": "65a3618c5bfd7daf5e4e12e598b420a87fe37c4a0893799b16e15647ee8df7ff",
+    "dashboard-v2.html": "7024b529dc1045110ea42346433a294490cb7187014d180afc6c2e65869e3308",
+    "index.html": "c75a08fb12e06f7ac972db22ebf3f5c2b9be339a8136d4645a53ec6d9ba11fb2",
+    "appropriation-source-cards.js": "15155aeab8b9541c291566ec8c7f778ee7a496ba94c7cd7858329075b8cbd7fb"
+  }
+}
