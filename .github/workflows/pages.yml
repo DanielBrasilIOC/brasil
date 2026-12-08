@@ -1,4 +1,5 @@
 name: Atualização automática no dashboard
+# Disparo manual de sincronização após validação dos sete anexos SERPRO em 08/12/2026.
 # Configuração estável restaurada do último ponto validado em 25/10/2026.
 
 on:
