@@ -1,3 +1,4 @@
 Deploy trigger for Diárias Pagas integration.
 SERPRO source refresh validation requested: 2026-11-06T11:56:00Z
 Atualização manual do Painel Financeiro e Orçamentário solicitada em 26/11/2026.
+Nova verificação das sete fontes SERPRO solicitada em 11/12/2026 às 19:00 (Brasília), após recebimento dos anexos do dia.
