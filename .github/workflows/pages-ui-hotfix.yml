@@ -57,8 +57,21 @@ jobs:
         run: |
           python - <<'PY'
           import json, os
-          with open('dashboard-publication.json','w',encoding='utf-8') as f:
-              json.dump({'run_id':int(os.environ['RUN_ID']),'run_attempt':int(os.environ['RUN_ATTEMPT'])},f)
+          from datetime import datetime, timezone
+          path='dashboard-publication.json'
+          try:
+              with open(path,encoding='utf-8') as f:
+                  record=json.load(f)
+          except (FileNotFoundError, json.JSONDecodeError):
+              record={}
+          record.update({
+              'run_id':int(os.environ['RUN_ID']),
+              'run_attempt':int(os.environ['RUN_ATTEMPT']),
+              'published_at':datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z')
+          })
+          with open(path,'w',encoding='utf-8') as f:
+              json.dump(record,f,ensure_ascii=False,indent=2)
+              f.write('\\n')
           PY
       - name: Preparar arquivos estáticos sem modificar data.json
         uses: actions/upload-pages-artifact@v3
