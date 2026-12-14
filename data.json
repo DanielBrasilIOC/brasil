@@ -1,6 +1,6 @@
 {
   "source_updated_at": "2026-12-12T11:08:22Z",
-  "generated_at": "2026-12-12T11:08:22Z",
+  "generated_at": "2026-12-14T15:38:16Z",
   "status": "drive_csv_sync_2026-12-12T11:08:22Z",
   "datasets": [
     {
@@ -32927,5 +32927,5 @@
       ]
     }
   ],
-  "source_updated_note": "Atualização pontual da base Empenhos 2026 a partir do CSV SERPRO recebido em 26/11/2026. As demais bases foram preservadas; a linha de totalização do CSV não foi importada como registro."
+  "source_updated_note": "Base consolidada: atualização pontual da base Empenhos 2026 a partir do CSV SERPRO recebido em 26/11/2026 e atualização manual da base Aguardando Repasse Orçamentário com fonte SAORC/PLANEJAMENTO IOC de 14/12/2026. As demais bases foram preservadas."
 }
