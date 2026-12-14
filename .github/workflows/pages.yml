@@ -16,6 +16,7 @@ on:
       - "dashboard-v2.html"
       - "appropriation-source-cards.js"
       - "preview-executivo.html"
+      - ".github/scripts/smoke_test_dashboard.mjs"
   schedule:
     - cron: "0 3,7,11,15,19,23 * * *"
   workflow_run:
