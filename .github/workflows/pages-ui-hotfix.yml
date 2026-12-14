@@ -71,7 +71,7 @@ jobs:
           })
           with open(path,'w',encoding='utf-8') as f:
               json.dump(record,f,ensure_ascii=False,indent=2)
-              f.write('\\n')
+              f.write('\n')
           PY
       - name: Preparar arquivos estáticos sem modificar data.json
         uses: actions/upload-pages-artifact@v3
