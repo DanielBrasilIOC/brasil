@@ -117,6 +117,7 @@ jobs:
               'run_id':int(os.environ['RUN_ID']),
               'run_attempt':int(os.environ['RUN_ATTEMPT']),
               'verified_at':datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z'),
+              'published_at':datetime.now(timezone.utc).isoformat(timespec='seconds').replace('+00:00','Z'),
               'data_changed':os.environ.get('DATA_CHANGED','false').lower()=='true'
           }
           with open('dashboard-publication.json','w',encoding='utf-8') as f:
@@ -205,6 +206,7 @@ jobs:
               "run_id":int(os.environ["RUN_ID"]),
               "run_attempt":int(os.environ.get("RUN_ATTEMPT","1")),
               "verified_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
+              "published_at":datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00","Z"),
               "data_changed":os.environ.get("DATA_CHANGED","false").lower()=="true"
           }
           with open("dashboard-publication.json","w",encoding="utf-8") as f:
