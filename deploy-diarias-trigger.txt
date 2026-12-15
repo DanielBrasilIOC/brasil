@@ -3,3 +3,4 @@ SERPRO source refresh validation requested: 2026-11-06T11:56:00Z
 Atualização manual do Painel Financeiro e Orçamentário solicitada em 26/11/2026.
 Nova verificação das sete fontes SERPRO solicitada em 11/12/2026 às 19:00 (Brasília), após recebimento dos anexos do dia.
 Atualização manual solicitada em 15/12/2026 às 06:52 (Brasília), após recebimento das sete fontes SERPRO.
+Recuperação alternativa dos sete anexos do SERPRO e substituição dos CSVs oficiais no Drive concluídas em 15/12/2026 às 07:02 (Brasília). Solicitar auditoria integral e publicação somente após validação das sete fontes.
