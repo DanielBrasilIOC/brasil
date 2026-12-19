@@ -7,6 +7,7 @@ on:
   push:
     branches:
       - "feature/laboratorio-ze-siafi-gratuito"
+      - "feature/ze-siafi-ia-local-gratuita"
     paths:
       - "laboratorio-ze-siafi/**"
       - ".github/workflows/laboratorio-check.yml"
@@ -19,7 +20,9 @@ jobs:
       - name: Baixar código
         uses: actions/checkout@v4
       - name: Verificar sintaxe JavaScript
-        run: node --check laboratorio-ze-siafi/app.js
+        run: |
+          node --check laboratorio-ze-siafi/app.js
+          node --check laboratorio-ze-siafi/backend/server.mjs
       - name: Verificar estrutura HTML e referências locais
         run: |
           python - <<'PY'
@@ -42,20 +45,27 @@ jobs:
           required = {"messages", "question", "send", "mic", "speak", "clear", "voiceState"}
           missing = required - parser.ids
           assert not missing, f"IDs ausentes: {sorted(missing)}"
-          assert "connect-src 'none'" in html, "CSP precisa bloquear conexões de rede"
+          assert "connect-src 'self'" in html, "CSP deve permitir somente a API no mesmo domínio"
           for ref in parser.refs:
               assert (root / ref).is_file(), f"Arquivo local ausente: {ref}"
+          assert (root / "backend/server.mjs").is_file(), "Backend local ausente"
           print("HTML, IDs, CSP e arquivos locais verificados.")
           PY
-      - name: Verificar ausência de APIs de rede e armazenamento persistente
+      - name: Verificar arquitetura sem dependências externas
         run: |
           python - <<'PY'
           from pathlib import Path
           js = Path("laboratorio-ze-siafi/app.js").read_text(encoding="utf-8")
-          forbidden = ["fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "sessionStorage", "indexedDB"]
+          server = Path("laboratorio-ze-siafi/backend/server.mjs").read_text(encoding="utf-8")
+          assert "fetch(\"/api/chat\"" in js, "Frontend deve chamar somente API de mesma origem"
+          assert "127.0.0.1:11434" in server, "Ollama deve permanecer em loopback por padrão"
+          assert "OLLAMA_MODEL" in server and "qwen3:4b" in server, "Modelo local padrão ausente"
+          assert "connect-src 'self'" in (Path("laboratorio-ze-siafi/index.html").read_text(encoding="utf-8"))
+          assert "processLocally = true" in js, "Reconhecimento de voz deve exigir processamento local"
+          assert "localService === true" in js, "Síntese de voz deve exigir voz local"
+          forbidden = ["XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "sessionStorage", "indexedDB"]
           found = [term for term in forbidden if term in js]
-          assert not found, f"APIs proibidas encontradas: {found}"
-          assert "processLocally = true" in js, "Reconhecimento de voz precisa exigir processamento local"
-          assert "localService === true" in js, "Síntese de voz precisa exigir voz local"
-          print("Sem APIs de rede/armazenamento; voz condicionada a recursos locais.")
+          assert not found, f"APIs não autorizadas no frontend: {found}"
+          assert "node_modules" not in server, "Backend deve permanecer sem dependências npm"
+          print("Frontend same-origin, modelo local, voz local e backend sem dependências verificados.")
           PY
