@@ -1,0 +1,48 @@
+name: Validar Laboratório Zé SIAFI
+on:
+  pull_request:
+    paths:
+      - "laboratorio-ze-siafi/**"
+      - ".github/workflows/laboratorio-check.yml"
+  push:
+    branches:
+      - "feature/laboratorio-ze-siafi-gratuito"
+    paths:
+      - "laboratorio-ze-siafi/**"
+      - ".github/workflows/laboratorio-check.yml"
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+      - name: Verificar sintaxe JavaScript
+        run: node --check laboratorio-ze-siafi/app.js
+      - name: Verificar estrutura HTML e referências locais
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          root = Path("laboratorio-ze-siafi")
+          html = (root / "index.html").read_text(encoding="utf-8")
+          class Check(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.ids = set()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if "id" in a: self.ids.add(a["id"])
+                  if tag == "script" and a.get("src"): self.refs.append(a["src"])
+                  if tag == "link" and a.get("rel") == "stylesheet": self.refs.append(a.get("href", ""))
+          parser = Check()
+          parser.feed(html)
+          required = {"messages", "question", "send", "mic", "speak", "clear", "voiceState"}
+          missing = required - parser.ids
+          assert not missing, f"IDs ausentes: {sorted(missing)}"
+          for ref in parser.refs:
+              assert (root / ref).is_file(), f"Arquivo local ausente: {ref}"
+          print("HTML válido estruturalmente; IDs e arquivos locais encontrados.")
+          PY
