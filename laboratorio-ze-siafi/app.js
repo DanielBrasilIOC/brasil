@@ -2,8 +2,11 @@
   const $ = id => document.getElementById(id);
   const messages = $("messages");
   const question = $("question");
-  let lastAnswer = "Estou em modo experimental e ainda não tenho conexão com uma IA generativa.";
+  const sendButton = $("send");
+  const history = [];
+  let lastAnswer = "O motor local ainda não está conectado.";
   let recognition = null;
+  let busy = false;
 
   function add(text, who) {
     const box = document.createElement("div");
@@ -17,35 +20,62 @@
     messages.scrollTop = messages.scrollHeight;
   }
 
-  function reply(q) {
-    const s = q.toLowerCase();
-    if (/olá|ola|bom dia|boa tarde|boa noite|oi\\b/.test(s))
-      return "Olá! Sou o Zé SIAFI, nesta versão experimental gratuita. Posso explicar os recursos disponíveis e ajudar a organizar perguntas para estudo.";
-    if (/voz|microfone|falar|áudio|audio/.test(s))
-      return "A leitura em voz alta usa apenas uma voz marcada pelo navegador como local. O microfone só funciona se o navegador oferecer reconhecimento local no próprio aparelho; não usamos reconhecimento remoto.";
-    if (/gratuit|custo|pago|api/.test(s))
-      return "Esta versão não usa API paga nem serviço externo de IA. O chat funciona no próprio navegador. A hospedagem planejada é pelo GitHub Pages gratuito; ainda não há geração de respostas por IA.";
-    if (/siafi|norma|lei|reten|ibs|cbs|empenho|orçamento|orcamento/.test(s))
-      return "Esse tema exige consulta à documentação oficial e à base normativa atualizada. Esta versão ainda não tem mecanismo de pesquisa nem base documental conectada; não vou inventar uma resposta.";
-    if (/dashboard|painel|integra/.test(s))
-      return "O laboratório é independente e não está conectado ao Painel Financeiro e Orçamentário IOC. Nenhum dado ou rotina do dashboard é acessado por esta demonstração.";
-    return "Recebi sua pergunta. Nesta etapa, o laboratório funciona como demonstração local de interface e voz, não como IA generativa.";
+  async function checkHealth() {
+    const status = document.querySelector(".status");
+    try {
+      const response = await fetch("/api/health", { cache: "no-store" });
+      const data = await response.json();
+      status.innerHTML = response.ok && data.ok
+        ? '<i></i> IA local conectada'
+        : '<i></i> Motor local indisponível';
+      $("voiceState").textContent = response.ok
+        ? "Modelo local: " + data.model + ". As mensagens são processadas no servidor configurado."
+        : "Esta página precisa do servidor local Zé SIAFI para gerar respostas.";
+    } catch {
+      status.innerHTML = '<i></i> Servidor de IA não conectado';
+      $("voiceState").textContent = "A hospedagem estática do GitHub Pages não executa o modelo. Abra o endereço do servidor local autorizado.";
+    }
   }
 
-  function send() {
+  async function send() {
     const q = question.value.trim();
-    if (!q) return;
+    if (!q || busy) return;
     add(q, "user");
     question.value = "";
-    lastAnswer = reply(q);
-    add(lastAnswer, "ze");
+    history.push({ role: "user", content: q });
+    busy = true;
+    sendButton.disabled = true;
+    sendButton.textContent = "Pensando…";
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messages: history.slice(-12) })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Falha ao consultar o modelo local.");
+      lastAnswer = data.answer;
+      history.push({ role: "assistant", content: lastAnswer });
+      add(lastAnswer, "ze");
+    } catch (error) {
+      const message = error.message.includes("Failed to fetch")
+        ? "Não há conexão com o servidor de IA local. Esta página estática não consegue gerar respostas sozinha."
+        : error.message;
+      lastAnswer = message;
+      add(message, "ze");
+    } finally {
+      busy = false;
+      sendButton.disabled = false;
+      sendButton.textContent = "Enviar";
+    }
   }
 
-  $("send").addEventListener("click", send);
+  sendButton.addEventListener("click", send);
   question.addEventListener("keydown", e => {
     if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); }
   });
   $("clear").addEventListener("click", () => {
+    history.length = 0;
     messages.replaceChildren();
     lastAnswer = "Conversa limpa. Estou pronto para um novo teste.";
     add(lastAnswer, "ze");
@@ -108,4 +138,6 @@
       $("voiceState").textContent = "Não foi possível iniciar o reconhecimento local. Nenhum serviço remoto será acionado.";
     }
   });
+
+  checkHealth();
 })();
