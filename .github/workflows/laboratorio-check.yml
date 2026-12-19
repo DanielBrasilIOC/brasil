@@ -42,7 +42,20 @@ jobs:
           required = {"messages", "question", "send", "mic", "speak", "clear", "voiceState"}
           missing = required - parser.ids
           assert not missing, f"IDs ausentes: {sorted(missing)}"
+          assert "connect-src 'none'" in html, "CSP precisa bloquear conexões de rede"
           for ref in parser.refs:
               assert (root / ref).is_file(), f"Arquivo local ausente: {ref}"
-          print("HTML válido estruturalmente; IDs e arquivos locais encontrados.")
+          print("HTML, IDs, CSP e arquivos locais verificados.")
+          PY
+      - name: Verificar ausência de APIs de rede e armazenamento persistente
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          js = Path("laboratorio-ze-siafi/app.js").read_text(encoding="utf-8")
+          forbidden = ["fetch(", "XMLHttpRequest", "WebSocket", "sendBeacon", "localStorage", "sessionStorage", "indexedDB"]
+          found = [term for term in forbidden if term in js]
+          assert not found, f"APIs proibidas encontradas: {found}"
+          assert "processLocally = true" in js, "Reconhecimento de voz precisa exigir processamento local"
+          assert "localService === true" in js, "Síntese de voz precisa exigir voz local"
+          print("Sem APIs de rede/armazenamento; voz condicionada a recursos locais.")
           PY
