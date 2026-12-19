@@ -23,6 +23,7 @@ jobs:
         run: |
           node --check laboratorio-ze-siafi/app.js
           node --check laboratorio-ze-siafi/backend/server.mjs
+          bash -n laboratorio-ze-siafi/backend/diagnostico-host.sh
       - name: Verificar estrutura HTML e referências locais
         run: |
           python - <<'PY'
